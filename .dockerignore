@@ -1,0 +1,14 @@
+.git
+.github
+.gitignore
+.env
+.env.*
+!.env.example
+*.zip
+*.log
+*.md
+README.md
+RENDER_DEPLOY.md
+render.yaml
+.DS_Store
+Thumbs.db

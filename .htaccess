@@ -1,0 +1,17 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Deny direct access to internal folders
+    RewriteRule ^(config|includes|vendor|database|docker)(/|$) - [F,L]
+</IfModule>
+
+<FilesMatch "(^\.|^(Dockerfile|render\.yaml|composer\.(json|lock))$|\.(sql|ini|log|sh|md|ya?ml|env|bak)$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

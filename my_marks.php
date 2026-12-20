@@ -1,0 +1,2 @@
+<?php
+require 'includes/functions.php';need();if(role()!=='student'){header('Location: '.BASE.'dashboard.php');exit;}$title='My marks';require 'includes/header.php';$sid=(int)$_SESSION['uid'];$q=$db->prepare('SELECT su.sub_code,su.sub_name,r.r_exam,r.r_marks FROM result r JOIN subjects su ON su.sub_id=r.sub_id WHERE r.s_id=? ORDER BY su.sub_code,r.r_exam');$q->execute([$sid]);$rows=[];foreach($q as $r)$rows[]=[$r['sub_code'],$r['sub_name'],$r['r_exam'],$r['r_marks']];echo '<h1>My marks</h1>';grid(['Subject code','Subject','Test','Marks'],$rows);require 'includes/footer.php';
