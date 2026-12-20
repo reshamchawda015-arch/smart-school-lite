@@ -40,10 +40,12 @@ if ($databaseUrl !== '' || $dbHost !== '') {
         ];
         if ($useSsl) {
             $sslCa = getenv('DB_SSL_CA') ?: '';
+            $verify = filter_var(getenv('DB_SSL_VERIFY') ?: 'true', FILTER_VALIDATE_BOOLEAN);
             if ($sslCa !== '' && is_file($sslCa)) {
                 $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+            } elseif ($verify && is_file('/etc/ssl/certs/ca-certificates.crt')) {
+                $options[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
             }
-            $verify = filter_var(getenv('DB_SSL_VERIFY') ?: 'true', FILTER_VALIDATE_BOOLEAN);
             $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = $verify;
         }
 

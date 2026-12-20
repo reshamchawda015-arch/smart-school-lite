@@ -149,6 +149,8 @@ $pdoOptions = [
 if (!empty($DB['ssl'])) {
     if (!empty($DB['ssl_ca']) && is_file($DB['ssl_ca'])) {
         $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = $DB['ssl_ca'];
+    } elseif (!empty($DB['ssl_verify']) && is_file('/etc/ssl/certs/ca-certificates.crt')) {
+        $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
     }
     $pdoOptions[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = (bool)$DB['ssl_verify'];
 }

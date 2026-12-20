@@ -3,6 +3,7 @@ services:
     name: modern-school-lite
     runtime: docker
     plan: free
+    branch: main
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health.php
     autoDeploy: true
@@ -18,7 +19,7 @@ services:
       - key: ALLOW_SETUP
         value: "false"
       - key: AUTO_INIT_DB
-        value: "false"
+        value: "true"
       # Database (use either DATABASE_URL OR individual DB_* variables)
       - key: DATABASE_URL
         sync: false
