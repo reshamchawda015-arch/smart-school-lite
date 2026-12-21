@@ -6,12 +6,18 @@ $cid=(int)($_REQUEST['c']??0);if(!isset($cl[$cid]))$cid=0;$sub=(int)($_REQUEST['
 $can=in_array(role(),['admin','teacher']);$max=$exam?$EXAMS[$exam][1]:0;
 if($cid){$q=$db->prepare("SELECT DISTINCT su.sub_id,CONCAT(su.sub_name,' (',su.sub_code,')') FROM subjects su LEFT JOIN teacher_subjects ts ON ts.sub_id=su.sub_id WHERE su.class_id=? AND (?=0 OR su.st_id=? OR ts.st_id=?) ORDER BY su.sub_code");$q->execute([$cid,$u,$u,$u]);$subs=$q->fetchAll(PDO::FETCH_KEY_PAIR);}
 if(!isset($subs[$sub]))$sub=0;
-if($can&&$sub&&$exam&&isset($_POST['m'])){
- $ck=$db->prepare("SELECT r_id FROM result WHERE s_id=? AND sub_id=? AND r_exam=?");$up=$db->prepare("UPDATE result SET r_marks=?,class_id=? WHERE r_id=?");$in=$db->prepare("INSERT INTO result(r_marks,s_id,sub_id,class_id,r_exam) VALUES(?,?,?,?,?)");
- foreach($_POST['m'] as $s=>$v){$v=trim($v);if($v===''||!is_numeric($v)||$v<0||$v>$max)continue;$ck->execute([$s,$sub,$exam]);
-  if($r=$ck->fetchColumn())$up->execute([$v,$cid,$r]);else $in->execute([$v,$s,$sub,$cid,$exam]);}
- $msg='Marks saved.';}
-$title='Marks';require 'includes/header.php';echo '<h1>Enter marks</h1>';if($msg)echo '<p class="msg">'.$msg.'</p>';
+if($can&&$sub&&$exam&&isset($_POST['m'])&&is_array($_POST['m'])){
+ try{
+  $db->beginTransaction();
+  $valid=$db->prepare("SELECT s_id FROM student WHERE class_id=?");$valid->execute([$cid]);$allowed=array_flip($valid->fetchAll(PDO::FETCH_COLUMN));
+  $ck=$db->prepare("SELECT r_id FROM result WHERE s_id=? AND sub_id=? AND r_exam=?");$up=$db->prepare("UPDATE result SET r_marks=?,class_id=? WHERE r_id=?");$in=$db->prepare("INSERT INTO result(r_marks,s_id,sub_id,class_id,r_exam) VALUES(?,?,?,?,?)");
+  foreach($_POST['m'] as $s=>$v){$s=(int)$s;if(!isset($allowed[$s]))continue;$v=trim((string)$v);if($v===''||!is_numeric($v)||$v<0||$v>$max)continue;$ck->execute([$s,$sub,$exam]);
+   if($r=$ck->fetchColumn())$up->execute([$v,$cid,$r]);else $in->execute([$v,$s,$sub,$cid,$exam]);}
+  $db->commit();
+  $msg='Marks saved.';
+ }catch(PDOException $x){if($db->inTransaction())$db->rollBack();error_log('Marks save error: '.$x->getMessage());$msg='Could not save marks. Please try again.';}
+}
+$title='Marks';require 'includes/header.php';echo '<h1>Enter marks</h1>';if($msg)echo '<p class="msg">'.e($msg).'</p>';
 echo '<form class="f" method="get"><label>Class<select name="c" onchange="this.form.sub.value=0;this.form.submit()"><option value="0">Choose class</option>';foreach($cl as $id=>$l)echo '<option value="'.$id.'"'.($id==$cid?' selected':'').'>'.e($l).'</option>';
 echo '</select></label><label>Subject<select name="sub"><option value="0">Choose subject</option>';foreach($subs as $id=>$l)echo '<option value="'.$id.'"'.($id==$sub?' selected':'').'>'.e($l).'</option>';
 echo '</select></label><label>Test<select name="exam"><option value="">Choose test</option>';foreach($EXAMS as $k=>$v)echo '<option value="'.$k.'"'.($k==$exam?' selected':'').'>'.e($v[0]).' - out of '.$v[1].'</option>';echo '</select></label><button>Open</button></form>';if($sub)echo '<p><a class="btn alt" href="export.php?t=marks&sub='.$sub.'">Download marks sheet (Excel)</a></p>';
