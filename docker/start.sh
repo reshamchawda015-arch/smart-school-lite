@@ -10,7 +10,7 @@ fi
 
 # Configure Apache to listen on 0.0.0.0:$PORT
 echo "Listen 0.0.0.0:${PORT}" > /etc/apache2/ports.conf
-sed -i "s/__PORT__/${PORT}/g" /etc/apache2/sites-available/000-default.conf
+sed -i -E "s/<VirtualHost \*:[0-9_A-Za-z]+>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
 
 # Ensure session storage directory exists and is writable by Apache
 SESSION_DIR="${SESSION_SAVE_PATH:-/tmp/php_sessions}"
